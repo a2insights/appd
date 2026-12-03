@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Http\Connectors\ViaCepConnector;
 use App\Models\Associado;
 use App\Models\User;
 use BezhanSalleh\FilamentExceptions\Models\Exception;
@@ -26,6 +27,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
+        $this->app->singleton(ViaCepConnector::class);
+
         if (class_exists(\Barryvdh\Debugbar\ServiceProvider::class)) {
             $this->app->register(\Barryvdh\Debugbar\ServiceProvider::class);
         }

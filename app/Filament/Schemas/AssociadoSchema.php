@@ -8,6 +8,8 @@ use App\CausaDeficiencia;
 use App\DeclaracaoSexual;
 use App\Escolaridade;
 use App\EstadoCivil;
+use App\Http\Connectors\ViaCep\GetAddressByCepRequest;
+use App\Http\Connectors\ViaCepConnector;
 use App\Models\Cid10;
 use App\NaturalidadeUf;
 use App\Ocupacao;
@@ -26,7 +28,6 @@ use Filament\Forms\Set;
 use Filament\Notifications\Notification;
 use Filament\Support\RawJs;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\Http;
 use Ysfkaya\FilamentPhoneInput\Forms\PhoneInput;
 use Ysfkaya\FilamentPhoneInput\PhoneInputNumberType;
 
@@ -259,9 +260,9 @@ class AssociadoSchema
                     ->required()
                     ->mask('99999-999')
                     ->live()
-                    ->afterStateUpdated(function (Forms\Contracts\HasForms $livewire, Forms\Components\TextInput $component, Set $set, Get $get, $record) {
-                        $state = (int) preg_replace('/[^0-9]/is', '', $component->getState('cep'));
-                        $oldState = (int) preg_replace('/[^0-9]/is', '', $component->getOldState('cep'));
+                    ->afterStateUpdated(function (Forms\Contracts\HasForms $livewire, Forms\Components\TextInput $component, Set $set, Get $get, ViaCepConnector $connector, $record) {
+                        $state = preg_replace('/\D/', '', (string) $component->getState('cep'));
+                        $oldState = preg_replace('/\D/', '', (string) $component->getOldState('cep'));
 
                         $isEditing = ! is_null($record);
 
@@ -269,19 +270,19 @@ class AssociadoSchema
                             return;
                         }
 
-                        if (strlen((string) $state) === 8 && $state !== $oldState) {
-                            $cepData = self::getCepAddress($state);
-                            if (isset($cepData['message'])) {
+                        if (strlen($state) === 8 && $state !== $oldState) {
+                            $cepData = $connector->send(new GetAddressByCepRequest($state))->array();
+                            if ($cepData['erro'] ?? false) {
                                 Notification::make()
                                     ->title('CEP não encontrado')
                                     ->danger()
                                     ->send();
                             }
 
-                            $set('rua', $cepData['street'] ?? null);
-                            $set('bairro', $cepData['neighborhood'] ?? null);
-                            $set('cidade', $cepData['city'] ?? null);
-                            $set('estado', $cepData['state'] ?? null);
+                            $set('rua', $cepData['logradouro'] ?? null);
+                            $set('bairro', $cepData['bairro'] ?? null);
+                            $set('cidade', $cepData['localidade'] ?? null);
+                            $set('estado', $cepData['uf'] ?? null);
                         }
                     })
                     ->columnSpan(2),
@@ -411,11 +412,6 @@ class AssociadoSchema
             ->filter(fn ($item) => $item->uf === $uf)
             ->mapWithKeys(fn ($item) => [$item->codigoIbge => $item->nome])
             ->all();
-    }
-
-    private static function getCepAddress(?string $cep)
-    {
-        return Http::get('https://brasilapi.com.br/api/cep/v1/'.$cep)->json();
     }
 
     /*
