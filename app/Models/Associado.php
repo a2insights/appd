@@ -217,7 +217,7 @@ class Associado extends Model implements HasMedia
             $media = $this->getFirstMedia('associados_fotos');
 
             if ($media) {
-                if ($media->getDiskName() === 's3') {
+                if ($media->disk === 's3') {
                     return Cache::remember("associado_foto_url_{$this->id}_{$media->id}", now()->addDays(7), function () use ($media) {
                         return $media->getTemporaryUrl(now()->addDays(7));
                     });

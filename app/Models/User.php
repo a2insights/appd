@@ -94,7 +94,7 @@ class User extends Authenticatable implements BannableContract, FilamentUser, Ha
         $media = $this->getFirstMedia('avatars');
 
         if ($media) {
-            return $media->getDiskName() === 's3'
+            return $media->disk === 's3'
                 ? $media->getTemporaryUrl(now()->addMinutes(60))
                 : $media->getUrl();
         }

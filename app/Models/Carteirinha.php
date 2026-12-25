@@ -95,7 +95,7 @@ class Carteirinha extends Model implements HasMedia
             $media = $this->getFirstMedia('carteirinhas_fotos');
 
             if ($media) {
-                if ($media->getDiskName() === 's3') {
+                if ($media->disk === 's3') {
                     return Cache::remember("carteirinha_foto_url_{$this->id}_{$media->id}", now()->addDays(7), function () use ($media) {
                         return $media->getTemporaryUrl(now()->addDays(7));
                     });
