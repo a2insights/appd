@@ -39,7 +39,8 @@ class AssociadoSchema
             \DiscoveryDesign\FilamentGaze\Forms\Components\GazeBanner::make()
                 ->lock()
                 ->columnSpanFull(),
-            Forms\Components\FileUpload::make('foto')
+            SpatieMediaLibraryFileUpload::make('foto')
+                ->collection('associados_fotos')
                 ->imagePreviewHeight('200')
                 // ->panelAspectRatio('2:1')
                 // ->panelLayout('integrated')
@@ -61,7 +62,6 @@ class AssociadoSchema
                 // ->uploadButtonPosition('left')
                 // ->uploadProgressIndicatorPosition('left')
                 ->required()
-                ->directory('avatars')
                 ->downloadable()
                 ->maxSize(1024)
                 ->image()

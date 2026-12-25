@@ -5,6 +5,7 @@ namespace App\Filament\Schemas;
 use App\CarteirinhaStatus;
 use App\Filament\Components\PdfViewerField;
 use Filament\Forms;
+use Filament\Forms\Components\SpatieMediaLibraryFileUpload;
 use Filament\Forms\Form;
 
 class CarteirinhaSchema
@@ -17,9 +18,10 @@ class CarteirinhaSchema
             //     ->columnSpanFull(),
             Forms\Components\FileUpload::make('pdf')
                 ->hidden(),
-            Forms\Components\FileUpload::make('foto')
+            SpatieMediaLibraryFileUpload::make('foto')
+                ->collection('carteirinhas_fotos')
                 ->hiddenOn('view')
-                ->default($associado?->foto)
+                ->helperText($associado ? 'Opcional: se não enviar uma nova foto, será usada a foto atual do associado.' : null)
                 ->imagePreviewHeight('200')
                 ->maxSize(1024)
                 ->imageEditor()
@@ -39,8 +41,7 @@ class CarteirinhaSchema
                 ->removeUploadedFileButtonPosition('right')
                 // ->uploadButtonPosition('left')
                 // ->uploadProgressIndicatorPosition('left')
-                ->required()
-                ->directory('carteirinhas')
+                ->required(fn (string $operation): bool => $operation === 'create' && ! $associado?->hasMedia('associados_fotos') && ! $associado?->foto)
                 ->downloadable()
                 ->maxSize(1024)
                 ->image()

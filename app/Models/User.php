@@ -16,17 +16,20 @@ use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Facades\Storage;
 use Jeffgreco13\FilamentBreezy\Traits\TwoFactorAuthenticatable;
 use Laravel\Sanctum\HasApiTokens;
+use Spatie\MediaLibrary\HasMedia;
+use Spatie\MediaLibrary\InteractsWithMedia;
 use Spatie\Permission\Traits\HasRoles;
 use TaylorNetwork\UsernameGenerator\FindSimilarUsernames;
 use Wallo\FilamentCompanies\SetsProfilePhotoFromUrl;
 
-class User extends Authenticatable implements BannableContract, FilamentUser, HasAvatar, MustVerifyEmail
+class User extends Authenticatable implements BannableContract, FilamentUser, HasAvatar, HasMedia, MustVerifyEmail
 {
     use Bannable,
         FindSimilarUsernames,
         HasApiTokens,
         HasFactory,
         HasRoles,
+        InteractsWithMedia,
         Notifiable,
         SetsProfilePhotoFromUrl,
         SoftDeletes,
@@ -81,8 +84,21 @@ class User extends Authenticatable implements BannableContract, FilamentUser, Ha
         return true;
     }
 
+    public function registerMediaCollections(): void
+    {
+        $this->addMediaCollection('avatars')->singleFile();
+    }
+
     public function getFilamentAvatarUrl(): ?string
     {
+        $media = $this->getFirstMedia('avatars');
+
+        if ($media) {
+            return $media->getDiskName() === 's3'
+                ? $media->getTemporaryUrl(now()->addMinutes(60))
+                : $media->getUrl();
+        }
+
         if ($this->avatar_url && config('filament.default_filesystem_disk') === 's3') {
             return Storage::disk('avatars')->temporaryUrl(
                 $this->avatar_url,

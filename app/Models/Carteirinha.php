@@ -18,10 +18,13 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Spatie\MediaLibrary\HasMedia;
+use Spatie\MediaLibrary\InteractsWithMedia;
 
-class Carteirinha extends Model
+class Carteirinha extends Model implements HasMedia
 {
     use HasFactory;
+    use InteractsWithMedia;
 
     /**
      * The attributes that are mass assignable.
@@ -81,9 +84,26 @@ class Carteirinha extends Model
         });
     }
 
+    public function registerMediaCollections(): void
+    {
+        $this->addMediaCollection('carteirinhas_fotos')->singleFile();
+    }
+
     protected function fotoUrl(): Attribute
     {
         return Attribute::get(function () {
+            $media = $this->getFirstMedia('carteirinhas_fotos');
+
+            if ($media) {
+                if ($media->getDiskName() === 's3') {
+                    return Cache::remember("carteirinha_foto_url_{$this->id}_{$media->id}", now()->addDays(7), function () use ($media) {
+                        return $media->getTemporaryUrl(now()->addDays(7));
+                    });
+                }
+
+                return $media->getUrl();
+            }
+
             if (! $this->foto) {
                 return null;
             }

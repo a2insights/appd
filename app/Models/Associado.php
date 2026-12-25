@@ -206,9 +206,26 @@ class Associado extends Model implements HasMedia
         });
     }
 
+    public function registerMediaCollections(): void
+    {
+        $this->addMediaCollection('associados_fotos')->singleFile();
+    }
+
     protected function fotoUrl(): Attribute
     {
         return Attribute::get(function () {
+            $media = $this->getFirstMedia('associados_fotos');
+
+            if ($media) {
+                if ($media->getDiskName() === 's3') {
+                    return Cache::remember("associado_foto_url_{$this->id}_{$media->id}", now()->addDays(7), function () use ($media) {
+                        return $media->getTemporaryUrl(now()->addDays(7));
+                    });
+                }
+
+                return $media->getUrl();
+            }
+
             if (! $this->foto) {
                 return null;
             }

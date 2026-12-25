@@ -68,10 +68,11 @@ class AdminPanelServiceProvider extends PanelProvider
                     //     permissions: ['create', 'update', 'view', 'delete'] // optional, customize the permissions (default = ["create", "view", "update", "delete"])
                     // )
                     ->myProfileComponents([Phone::class, Username::class])
-                    ->avatarUploadComponent(fn ($fileUpload) => $fileUpload
-                        ->visibility('private')
-                        ->directory('avatars')
-                        ->disk('avatars')),
+                    ->avatarUploadComponent(fn () => \Filament\Forms\Components\SpatieMediaLibraryFileUpload::make('avatar_url')
+                        ->collection('avatars')
+                        ->avatar()
+                        ->imageEditor()
+                        ->visibility('private')),
                 \Hasnayeen\Themes\ThemesPlugin::make()->canViewThemesPage(fn () => (bool) auth()?->user()?->hasRole('super_admin')),
                 \A2Insights\FilamentSaas\User\UserPlugin::make(),
                 \A2Insights\FilamentSaas\Features\FeaturesPlugin::make(),

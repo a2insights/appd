@@ -108,7 +108,7 @@ $associado = $carteirinha->associado;
         <div class="qr-code">
             <img style="width: 45px; height:45px;" src="{{ $carteirinha->getQrCodeSvgDataUriImage() }}" alt="QR Code">
         </div>
-        @if ($carteirinha->foto)
+        @if ($carteirinha->foto_url)
         <div class="photo"><img src="{{ $carteirinha->foto_url }}" alt="Foto"></div>
         @endif
     </main>

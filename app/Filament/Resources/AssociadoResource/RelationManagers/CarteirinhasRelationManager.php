@@ -91,24 +91,26 @@ class CarteirinhasRelationManager extends RelationManager
                     //     'data_emissao' => now(),
                     //     'data_vencimento' => now()->addYear(2),
                     // ]))
-                    ->using(function (array $data, $model): Model {
-                        $associado = $this->getOwnerRecord();
-
-                        if ($associado->foto === $data['foto']) {
-                            $filename = basename($data['foto']);
-                            $targetPath = 'carteirinhas/fotos/'.uniqid().'_'.$filename;
-
-                            Storage::disk(config('filament.default_filesystem_disk'))
-                                ->copy($associado->foto, $targetPath);
-
-                            $data['foto'] = $targetPath;
+                    ->after(function (Model $record): void {
+                        if ($record->hasMedia('carteirinhas_fotos')) {
+                            return;
                         }
 
-                        $data['associado_id'] = $associado->id;
+                        $associado = $this->getOwnerRecord();
+                        $mediaDisk = config('media-library.disk_name');
+                        $associadoMedia = $associado->getFirstMedia('associados_fotos');
 
-                        $carteirinha = $model::create($data);
+                        if ($associadoMedia) {
+                            $associadoMedia->copy($record, 'carteirinhas_fotos', $mediaDisk);
 
-                        return $carteirinha;
+                            return;
+                        }
+
+                        if ($associado->foto && Storage::disk(config('filament.default_filesystem_disk'))->exists($associado->foto)) {
+                            $record->addMediaFromDisk($associado->foto, config('filament.default_filesystem_disk'))
+                                ->preservingOriginal()
+                                ->toMediaCollection('carteirinhas_fotos', $mediaDisk);
+                        }
                     }),
             ])
             ->actions([
