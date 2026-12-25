@@ -4,6 +4,10 @@ namespace App\Providers\Filament;
 
 use A2Insights\FilamentSaas\User\Filament\Components\Phone;
 use A2Insights\FilamentSaas\User\Filament\Components\Username;
+use App\Filament\Sysadmin\Pages\MediaManager;
+use App\Filament\Sysadmin\Widgets\MediaByCollectionChart;
+use App\Filament\Sysadmin\Widgets\MediaByTypeChart;
+use App\Filament\Sysadmin\Widgets\MediaStatsOverview;
 use App\Filament\Widgets\AppdInfoWidget;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -19,10 +23,18 @@ use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\AuthenticateSession;
 use Illuminate\Session\Middleware\StartSession;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
+use Livewire\Livewire;
 use ShuvroRoy\FilamentSpatieLaravelBackup\FilamentSpatieLaravelBackupPlugin;
 
 class SysadminPanelServiceProvider extends PanelProvider
 {
+    public function boot(): void
+    {
+        Livewire::component('app.filament.sysadmin.widgets.media-stats-overview', MediaStatsOverview::class);
+        Livewire::component('app.filament.sysadmin.widgets.media-by-collection-chart', MediaByCollectionChart::class);
+        Livewire::component('app.filament.sysadmin.widgets.media-by-type-chart', MediaByTypeChart::class);
+    }
+
     public function panel(Panel $panel): Panel
     {
         return $panel
@@ -35,7 +47,9 @@ class SysadminPanelServiceProvider extends PanelProvider
             ->emailVerification()
             ->sidebarCollapsibleOnDesktop()
 
-            // ->pages([])
+            ->pages([
+                MediaManager::class,
+            ])
             // ->unsavedChangesAlerts()
             ->resources([
                 config('filament-logger.activity_resource'),
