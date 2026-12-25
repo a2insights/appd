@@ -97,7 +97,7 @@ class CarteirinhasRelationManager extends RelationManager
                         }
 
                         $associado = $this->getOwnerRecord();
-                        $mediaDisk = config('media-library.disk_name');
+                        $mediaDisk = config('filament.default_filesystem_disk');
                         $associadoMedia = $associado->getFirstMedia('associados_fotos');
 
                         if ($associadoMedia) {

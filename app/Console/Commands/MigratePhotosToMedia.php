@@ -22,7 +22,8 @@ class MigratePhotosToMedia extends Command
         {--dry-run : Simula a migração sem gravar registros ou copiar arquivos}
         {--only=all : Escopo da migração (all, users, associados, carteirinhas)}
         {--chunk=100 : Quantidade de registros por lote}
-        {--source-disk= : Disco de origem (padrão: config de filesystem)}';
+        {--source-disk= : Disco de origem (padrão: config de filesystem)}
+        {--target-disk= : Disco de destino (padrão: filament.default_filesystem_disk)}';
 
     /**
      * The console command description.
@@ -36,7 +37,7 @@ class MigratePhotosToMedia extends Command
         $only = $this->option('only');
         $chunk = max(1, (int) $this->option('chunk'));
         $dryRun = (bool) $this->option('dry-run');
-        $mediaDisk = config('media-library.disk_name');
+        $mediaDisk = $this->option('target-disk') ?: config('filament.default_filesystem_disk');
 
         if (! in_array($only, ['all', 'users', 'associados', 'carteirinhas'], true)) {
             $this->error("Opção --only inválida: {$only}. Use: all, users, associados ou carteirinhas.");
