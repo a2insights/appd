@@ -69,8 +69,13 @@ class PdfViewerField extends ComponentsPdfViewerField
 
     public function getFileUrl(?string $state = null): string
     {
+        $customUrl = (string) $this->evaluate($this->fileUrl);
+        if ($customUrl !== '') {
+            return $customUrl;
+        }
+
         if (! $state) {
-            return (string) $this->evaluate($this->fileUrl);
+            return '';
         }
 
         if ((filter_var($state, FILTER_VALIDATE_URL) !== false) || str($state)->startsWith('data:')) {

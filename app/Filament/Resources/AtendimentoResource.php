@@ -92,8 +92,9 @@ class AtendimentoResource extends Resource
                             ->modalWidth('lg');
                     }),
 
-                \Joaopaulolndev\FilamentPdfViewer\Forms\Components\PdfViewerField::make('declaracao')
-                    ->visibility('private')
+                \App\Filament\Components\PdfViewerField::make('declaracao_pdf')
+                    ->dehydrated(false)
+                    ->fileUrl(fn (?Model $record): string => $record?->declaracao ? route('atendimentos.declaracao.pdf', $record) : '')
                     ->hidden(fn (?Model $record) => ! $record?->declaracao)
                     ->label('Declaração de Atendimento')
                     ->minHeight('80svh')

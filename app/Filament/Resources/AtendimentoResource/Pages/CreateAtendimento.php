@@ -4,9 +4,7 @@ namespace App\Filament\Resources\AtendimentoResource\Pages;
 
 use App\Filament\Resources\AtendimentoResource;
 use App\Models\Atendimento;
-use Barryvdh\DomPDF\Facade\Pdf;
 use Filament\Resources\Pages\CreateRecord;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class CreateAtendimento extends CreateRecord
@@ -89,24 +87,11 @@ class CreateAtendimento extends CreateRecord
 
     protected function syncDeclaracao(array $data, Atendimento $record): void
     {
-        $path = 'atendimentos/pdfs/atendimento-'.Str::slug($record->getNome()).'-'.$record->id.'.pdf';
-
-        $declaracao = [
+        $record->declaracao = [
             'titulo' => $data['titulo'],
             'descricao' => $data['descricao'],
-            'pdf' => $path,
         ];
-
-        $record->declaracao = $declaracao;
         $record->save();
-        $record->refresh();
-
-        $pdf = Pdf::loadView('declaracao-atendimento', ['atendimento' => $record]);
-        $pdf->setPaper('a4', 'portrait');
-
-        $disk = config('filament.default_filesystem_disk');
-
-        Storage::disk($disk)->put($path, $pdf->output());
     }
 
     public static function formatDocument($document)

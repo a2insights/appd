@@ -20,6 +20,18 @@ Route::get('associados/carteirinhas/previa/{uuid?}', [App\Http\Controllers\Carte
     ->middleware('auth')
     ->name('associados.carteirinhas.previa');
 
+Route::get('associados/carteirinhas/{carteirinha}/pdf', [App\Http\Controllers\CarteirinhaController::class, 'pdf'])
+    ->middleware('auth')
+    ->name('associados.carteirinhas.pdf');
+
+Route::get('atendimentos/{atendimento}/declaracao/pdf', [App\Http\Controllers\AtendimentoController::class, 'declaracaoPdf'])
+    ->middleware('auth')
+    ->name('atendimentos.declaracao.pdf');
+
+Route::get('encaminhamentos/{encaminhamento}/pdf', [App\Http\Controllers\EncaminhamentoController::class, 'pdf'])
+    ->middleware('auth')
+    ->name('encaminhamentos.pdf');
+
 Route::get('/', function () {
     return redirect('/admin');
 });

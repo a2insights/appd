@@ -14,7 +14,6 @@ use Filament\Pages\Dashboard;
 use Filament\Pages\Page;
 use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Support\Facades\Http;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Maatwebsite\Excel\Facades\Excel;
 
@@ -107,12 +106,13 @@ class ReportAssociados extends Page
                                 $dataURI = str_replace('data:image/png;base64,', '', $dataURI);
                                 $fileContents = base64_decode($dataURI);
 
-                                $filePath = 'charts/'.Str::random(40).'.png';
+                                $fileName = 'grafico-associados-'.Str::random(8).'.png';
 
-                                Storage::disk(config('livewire.temporary_file.disk'))
-                                    ->put($filePath, $fileContents);
-
-                                return Storage::disk(config('livewire.temporary_file.disk'))->download($filePath);
+                                return response()->streamDownload(
+                                    fn () => print ($fileContents),
+                                    $fileName,
+                                    ['Content-Type' => 'image/png']
+                                );
                             }),
                         Action::make('planilha')
                             ->icon('heroicon-o-table-cells')

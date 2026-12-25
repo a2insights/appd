@@ -53,8 +53,9 @@ class EncaminhamentoResource extends Resource
                     ->preload()
                     ->searchable(),
 
-                \Joaopaulolndev\FilamentPdfViewer\Forms\Components\PdfViewerField::make('encaminhamento')
-                    ->visibility('private')
+                \App\Filament\Components\PdfViewerField::make('encaminhamento_pdf')
+                    ->dehydrated(false)
+                    ->fileUrl(fn (?Model $record): string => $record?->encaminhamento ? route('encaminhamentos.pdf', $record) : '')
                     ->hidden(fn (?Model $record) => ! $record?->encaminhamento)
                     ->label('Ficha de Encaminhamento')
                     ->minHeight('80svh')

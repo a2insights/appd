@@ -4,10 +4,7 @@ namespace App\Filament\Resources\EncaminhamentoResource\Pages;
 
 use App\Filament\Resources\EncaminhamentoResource;
 use App\Models\Encaminhamento;
-use Barryvdh\DomPDF\Facade\Pdf;
 use Filament\Resources\Pages\CreateRecord;
-use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
 
 class CreateEncaminhamento extends CreateRecord
 {
@@ -32,30 +29,10 @@ class CreateEncaminhamento extends CreateRecord
 
     protected function syncDeclaracao(Encaminhamento $record): void
     {
-        $path = 'encaminhamentos/pdfs/encaminhamento-'.Str::slug($record->talento->associado->nome).'-'.$record->id.'.pdf';
-
-        $encaminhamento = [
+        $record->encaminhamento = [
             'titulo' => 'CARTA DE ENCAMINHAMENTO DE VAGA',
-            'pdf' => $path,
         ];
-
-        $record->encaminhamento = $encaminhamento;
         $record->save();
-        $record->refresh();
-
-        $record->load(['vaga.cargos', 'talento.associado']);
-
-        $pdf = Pdf::loadView('carta-encaminhamento', [
-            'encaminhamento' => $record,
-        ]);
-
-        $pdf->setPaper('A4', 'portrait');
-        $pdf->setOption('isHtml5ParserEnabled', true);
-        $pdf->setOption('isRemoteEnabled', true);
-
-        $disk = config('filament.default_filesystem_disk');
-
-        Storage::disk($disk)->put($path, $pdf->output());
     }
 
     public static function formatDocument($document)

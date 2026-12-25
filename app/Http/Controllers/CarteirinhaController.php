@@ -3,10 +3,23 @@
 namespace App\Http\Controllers;
 
 use App\Models\Carteirinha;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Support\Facades\Gate;
 
 class CarteirinhaController extends Controller
 {
+    public function pdf(Carteirinha $carteirinha)
+    {
+        Gate::authorize('view', $carteirinha);
+
+        $carteirinha->load(['associado', 'shortUrl']);
+
+        $pdf = Pdf::loadView('carteirinha', ['carteirinha' => $carteirinha]);
+        $pdf->setPaper([0, 0, 338, 213]);
+
+        return $pdf->stream('carteirinha-'.$carteirinha->uuid.'.pdf');
+    }
+
     public function previa(?string $uuid = null)
     {
         $carteirinha = Carteirinha::with('associado')

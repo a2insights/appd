@@ -11,7 +11,6 @@ use BaconQrCode\Renderer\ImageRenderer;
 use BaconQrCode\Renderer\RendererStyle\Fill;
 use BaconQrCode\Renderer\RendererStyle\RendererStyle;
 use BaconQrCode\Writer;
-use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -79,34 +78,6 @@ class Carteirinha extends Model
                 ->make();
 
             $carteirinha->short_url_id = $shortURLObject->id;
-        });
-
-        static::saved(function ($carteirinha) {
-            if ($carteirinha->pdf) {
-                return;
-            }
-
-            $disk = config('filament.default_filesystem_disk');
-
-            $pdfPath = is_array($carteirinha->pdf ?? null)
-                ? array_values($carteirinha->pdf)[0] ?? null
-                : $carteirinha->pdf;
-            if ($pdfPath) {
-                Storage::disk($disk)->delete($pdfPath);
-            }
-
-            $qrcodePath = 'carteirinhas/qrcodes/'.$carteirinha->uuid.'.svg';
-            Storage::disk($disk)->put($qrcodePath, $carteirinha->getQrCodeSvg());
-
-            $pdf = Pdf::loadView('carteirinha', ['carteirinha' => $carteirinha]);
-            $pdf->setPaper([0, 0, 338, 213]);
-
-            $path = 'carteirinhas/pdfs/'.uniqid().'.pdf';
-
-            Storage::disk($disk)->put($path, $pdf->output());
-
-            $carteirinha->pdf = $path;
-            $carteirinha->saveQuietly();
         });
     }
 

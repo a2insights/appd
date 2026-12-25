@@ -106,7 +106,7 @@ $associado = $carteirinha->associado;
             <div class="validity">VALIDADE: {{ $carteirinha->data_vencimento->format('d/m/Y') }}</div>
         </section>
         <div class="qr-code">
-            <img style="width: 45px; height:45px;" src="{{ $carteirinha->getQrCodeSvgUrl() }}" alt="QR Code">
+            <img style="width: 45px; height:45px;" src="{{ $carteirinha->getQrCodeSvgDataUriImage() }}" alt="QR Code">
         </div>
         @if ($carteirinha->foto)
         <div class="photo"><img src="{{ $carteirinha->foto_url }}" alt="Foto"></div>

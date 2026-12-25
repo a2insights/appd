@@ -6,10 +6,6 @@ use App\CarteirinhaStatus;
 use App\Filament\Components\PdfViewerField;
 use Filament\Forms;
 use Filament\Forms\Form;
-use Filament\Forms\Set;
-use Filament\Notifications\Notification;
-use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
 
 class CarteirinhaSchema
 {
@@ -69,9 +65,10 @@ class CarteirinhaSchema
                 ->displayFormat('d/m/Y')
                 ->required()
                 ->columnSpan(1),
-            PdfViewerField::make('pdf')
+            PdfViewerField::make('pdf_preview')
                 ->label('Carteirinha')
-                ->visibility('private')
+                ->dehydrated(false)
+                ->fileUrl(fn ($record): string => $record ? route('associados.carteirinhas.pdf', $record) : '')
                 ->minHeight('41svh')
                 ->columnSpanFull(),
         ];
