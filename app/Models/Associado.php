@@ -30,6 +30,7 @@ use Illuminate\Support\Str;
 use Overtrue\LaravelVersionable\VersionStrategy;
 use Spatie\MediaLibrary\HasMedia;
 use Spatie\MediaLibrary\InteractsWithMedia;
+use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
 class Associado extends Model implements HasMedia
 {
@@ -209,6 +210,18 @@ class Associado extends Model implements HasMedia
     public function registerMediaCollections(): void
     {
         $this->addMediaCollection('associados_fotos')->singleFile();
+        $this->addMediaCollection('associados_fotos_historico');
+    }
+
+    public function getMediaUrl(Media $media): string
+    {
+        if ($media->disk === 's3') {
+            return Cache::remember("associado_foto_url_{$this->id}_{$media->id}", now()->addDays(7), function () use ($media) {
+                return $media->getTemporaryUrl(now()->addDays(7));
+            });
+        }
+
+        return $media->getUrl();
     }
 
     protected function fotoUrl(): Attribute
@@ -217,13 +230,7 @@ class Associado extends Model implements HasMedia
             $media = $this->getFirstMedia('associados_fotos');
 
             if ($media) {
-                if ($media->disk === 's3') {
-                    return Cache::remember("associado_foto_url_{$this->id}_{$media->id}", now()->addDays(7), function () use ($media) {
-                        return $media->getTemporaryUrl(now()->addDays(7));
-                    });
-                }
-
-                return $media->getUrl();
+                return $this->getMediaUrl($media);
             }
 
             if (! $this->foto) {

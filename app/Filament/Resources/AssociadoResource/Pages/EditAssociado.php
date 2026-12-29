@@ -39,6 +39,18 @@ class EditAssociado extends EditRecord
                     );
                 })
                 ->hidden(fn () => ! $this->record),
+            Action::make('historico_fotos')
+                ->label('Histórico de fotos')
+                ->icon('heroicon-o-photo')
+                ->color('gray')
+                ->visible(fn () => $this->record?->hasMedia('associados_fotos_historico') ?? false)
+                ->modalHeading('Histórico de fotos do associado')
+                ->modalSubmitAction(false)
+                ->modalCancelActionLabel('Fechar')
+                ->modalContent(fn () => view('associados.foto-historico', [
+                    'record' => $this->record,
+                    'fotos' => $this->record->getMedia('associados_fotos_historico')->sortByDesc('id'),
+                ])),
             RevisionsAction::make()
                 ->label('Alterações'),
         ];

@@ -28,6 +28,8 @@ use Filament\Forms\Set;
 use Filament\Notifications\Notification;
 use Filament\Support\RawJs;
 use Illuminate\Support\Collection;
+use Spatie\MediaLibrary\HasMedia;
+use Spatie\MediaLibrary\MediaCollections\Models\Media;
 use Ysfkaya\FilamentPhoneInput\Forms\PhoneInput;
 use Ysfkaya\FilamentPhoneInput\PhoneInputNumberType;
 
@@ -68,6 +70,22 @@ class AssociadoSchema
                 ->removeUploadedFileButtonPosition('right')
                 ->acceptedFileTypes(['image/jpeg', 'image/png'])
                 ->openable()
+                ->saveRelationshipsUsing(static function (SpatieMediaLibraryFileUpload $component): void {
+                    $record = $component->getRecord();
+
+                    if ($record instanceof HasMedia) {
+                        $collection = $component->getCollection() ?? 'default';
+
+                        $record
+                            ->getMedia($collection)
+                            ->whereNotIn('uuid', array_keys($component->getState() ?? []))
+                            ->each(function (Media $media) use ($record): void {
+                                $media->move($record, 'associados_fotos_historico', $media->disk);
+                            });
+                    }
+
+                    $component->saveUploadedFiles();
+                })
                 ->columnSpanFull(),
             Forms\Components\Group::make([
                 Forms\Components\TextInput::make('nome')

@@ -1,0 +1,38 @@
+{
+  "$schema": "https://schema.railpack.com",
+  "provider": "php",
+  "packages": {
+    "php": "8.2",
+    "node": "20"
+  },
+  "steps": {
+    "build": {
+      "commands": [
+        "...",
+        "php artisan vendor:publish --tag=log-viewer-assets --force",
+        "rm -rf bootstrap/cache/*.php",
+        "composer dump-autoload --optimize",
+        "chmod +x .deploy/start.sh"
+      ]
+    }
+  },
+  "deploy": {
+    "aptPackages": [
+      "supervisor"
+    ],
+    "variables": {
+      "LOG_CHANNEL": "stderr",
+      "NODE_ENV": "production",
+      "QUEUE_CONNECTION": "database",
+      "QUEUE_QUEUE": "default",
+      "QUEUE_TRIES": "3",
+      "QUEUE_TIMEOUT": "60",
+      "QUEUE_BACKOFF": "10",
+      "QUEUE_SLEEP": "3",
+      "QUEUE_MAX_TIME": "3600",
+      "QUEUE_MEMORY": "512",
+      "QUEUE_MAX_JOBS": "1000"
+    },
+    "startCommand": "bash /app/.deploy/start.sh"
+  }
+}
