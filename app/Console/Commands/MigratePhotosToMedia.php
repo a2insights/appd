@@ -54,7 +54,7 @@ class MigratePhotosToMedia extends Command
                 'query' => User::query()->whereNotNull('avatar_url')->where('avatar_url', '!=', ''),
                 'column' => 'avatar_url',
                 'collection' => 'avatars',
-                'sourceDisk' => $this->option('source-disk') ?: 'avatars',
+                'sourceDisk' => $this->option('source-disk') ?: config('filament.default_filesystem_disk'),
             ],
             'associados' => [
                 'query' => Associado::query()->whereNotNull('foto')->where('foto', '!=', ''),

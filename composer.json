@@ -7,7 +7,7 @@
     ],
     "license": "MIT",
     "require": {
-        "php": "^8.1",
+        "php": "^8.2",
         "a2insights/filament-saas": "dev-main",
         "a21ns1g4ts/filament-short-url": "dev-main",
         "barryvdh/laravel-dompdf": "^3.1",
