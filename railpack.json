@@ -17,7 +17,8 @@
   },
   "deploy": {
     "aptPackages": [
-      "supervisor"
+      "supervisor",
+      "mariadb-client"
     ],
     "variables": {
       "LOG_CHANNEL": "stderr",
