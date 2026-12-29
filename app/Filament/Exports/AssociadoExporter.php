@@ -3,12 +3,12 @@
 namespace App\Filament\Exports;
 
 use App\Models\Associado;
+use App\Models\Municipio;
 use Filament\Actions\Exports\Enums\ExportFormat;
 use Filament\Actions\Exports\ExportColumn;
 use Filament\Actions\Exports\Exporter;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
-use App\Models\Municipio;
 
 class AssociadoExporter extends Exporter
 {
